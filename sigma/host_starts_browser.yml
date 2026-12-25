@@ -1,0 +1,31 @@
+title: Edge Update or Rundll32 Starts a Browser With Stealer Arguments
+id: 62f8eb89-f398-4009-b394-0e179c3b42e5
+status: experimental
+description: Detects MicrosoftEdgeUpdate.exe or rundll32.exe starting a browser with the arguments that Amatera uses for its hidden browser
+references:
+    - https://blog.talosintelligence.com/clearfake-webdav-infection-chain/
+    - https://newtonpaul.com/blog/werd19327-clickfix-edgeupdate-loader/
+date: 2026-12-25
+tags:
+    - attack.credential-access
+    - attack.t1555.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith:
+            - '\MicrosoftEdgeUpdate.exe'
+            - '\rundll32.exe'
+    selection_args:
+        CommandLine|contains|all:
+            - '--no-first-run'
+            - '--no-default-browser-check'
+    selection_page:
+        CommandLine|contains:
+            - 'about:blank'
+            - 'accounts.google.com/CheckCookie'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high

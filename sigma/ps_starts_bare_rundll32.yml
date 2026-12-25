@@ -1,0 +1,29 @@
+title: PowerShell Starts 32-bit Rundll32 Without Arguments
+id: befe9852-0cd8-404f-a50b-c827c0b9c828
+status: experimental
+description: Detects PowerShell starting the 32-bit rundll32.exe with no arguments, the fallback process of a ClickFix PowerShell injector
+references:
+    - https://blog.talosintelligence.com/clearfake-webdav-infection-chain/
+    - https://newtonpaul.com/blog/werd19327-clickfix-edgeupdate-loader/
+date: 2026-12-25
+tags:
+    - attack.t1055.004
+    - attack.t1218.011
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        Image|endswith: '\SysWOW64\rundll32.exe'
+        CommandLine|endswith:
+            - 'rundll32.exe'
+            - 'rundll32.exe"'
+            - 'rundll32.exe '
+            - 'rundll32.exe" '
+    condition: selection
+falsepositives:
+    - Unknown
+level: high

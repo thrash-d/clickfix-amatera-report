@@ -1,0 +1,23 @@
+title: PowerShell Starts Microsoft Edge Update
+id: 1a0d5e8c-9759-4a88-b44f-532c7ca80350
+status: experimental
+description: Detects PowerShell starting MicrosoftEdgeUpdate.exe, the process that a ClickFix PowerShell injector starts and fills with the Amatera stealer
+references:
+    - https://blog.talosintelligence.com/clearfake-webdav-infection-chain/
+    - https://newtonpaul.com/blog/werd19327-clickfix-edgeupdate-loader/
+date: 2026-12-25
+tags:
+    - attack.t1055.004
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        Image|endswith: '\MicrosoftEdgeUpdate.exe'
+    condition: selection
+falsepositives:
+    - Software deployment scripts that update Edge
+level: high

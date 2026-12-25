@@ -1,0 +1,38 @@
+title: Edge Update Runs a Command or Installer
+id: 71f9265a-065d-4d9d-a653-6c0e185bc6af
+status: experimental
+description: Detects MicrosoftEdgeUpdate.exe starting the script hosts and installers that Amatera uses to run programs sent by its server
+references:
+    - https://blog.talosintelligence.com/clearfake-webdav-infection-chain/
+    - https://newtonpaul.com/blog/werd19327-clickfix-edgeupdate-loader/
+date: 2026-12-25
+tags:
+    - attack.execution
+    - attack.t1059
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\MicrosoftEdgeUpdate.exe'
+    child_conhost:
+        Image|endswith: '\conhost.exe'
+        CommandLine|contains|all:
+            - '--headless'
+            - 'cmd.exe'
+    child_rundll32:
+        Image|endswith: '\rundll32.exe'
+        CommandLine|contains: ',#1'
+    child_msiexec:
+        Image|endswith: '\msiexec.exe'
+        CommandLine|contains|all:
+            - '/i'
+            - '/qn'
+            - '/norestart'
+    child_powershell:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains: '-NonInteractive'
+    condition: selection_parent and 1 of child_*
+falsepositives:
+    - Unknown
+level: high

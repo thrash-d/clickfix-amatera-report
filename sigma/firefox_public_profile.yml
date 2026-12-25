@@ -1,0 +1,24 @@
+title: Headless Firefox With Profile in the Public Folder
+id: ccf1c05d-7b12-408f-a285-62af9ed62893
+status: experimental
+description: Detects headless Firefox using the profile folder that Amatera creates under C:\Users\Public
+references:
+    - https://blog.talosintelligence.com/clearfake-webdav-infection-chain/
+    - https://newtonpaul.com/blog/werd19327-clickfix-edgeupdate-loader/
+date: 2026-12-25
+tags:
+    - attack.credential-access
+    - attack.t1555.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        CommandLine|contains|all:
+            - '-headless'
+            - '-no-remote'
+            - '\Users\Public\.ff_tmp'
+    condition: selection
+falsepositives:
+    - Unknown
+level: high
